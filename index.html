@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lớp TA Cơ bản · Quân &amp; Đăng</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">T3 · T7</span>
+        <div>
+          <h1>Lớp Tiếng Anh Cơ bản</h1>
+          <p class="subtitle">Quân &amp; Đăng · Thẻ từ SRS &amp; Nghe – Đọc Online</p>
+        </div>
+      </div>
+
+      <div class="user-switch" role="group" aria-label="Chọn học viên">
+        <span class="user-label">Học viên:</span>
+        <button class="pill-btn" data-user="quan" id="user-quan">Quân</button>
+        <button class="pill-btn" data-user="dang" id="user-dang">Đăng</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="control-bar" aria-label="Điều hướng chính">
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" role="tab" data-tab="srs" id="tab-srs">🃏 Thẻ từ SRS</button>
+        <button class="tab-btn" role="tab" data-tab="read" id="tab-read">🎧 Đọc &amp; Nghe Online</button>
+      </div>
+
+      <div class="lesson-controls">
+        <label for="buoi-select" class="sr-only">Chọn buổi</label>
+        <select id="buoi-select" aria-label="Chọn buổi học"></select>
+        <div class="scope-switch" id="scope-switch">
+          <button class="scope-btn active" data-scope="cumulative" id="scope-cumulative" title="Gộp thẻ từ mới buổi này và các thẻ đến hạn ôn từ các buổi trước">Ôn tích lũy</button>
+          <button class="scope-btn" data-scope="only" id="scope-only" title="Chỉ học thẻ của riêng buổi đang chọn">Chỉ buổi này</button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- TAB 1: SRS FLASHCARDS -->
+    <section id="panel-srs" class="tab-panel active">
+      <div class="stats-row">
+        <div class="stat-chip">
+          <span class="stat-num" id="stat-due">0</span>
+          <span class="stat-lbl">Cần ôn hôm nay</span>
+        </div>
+        <div class="stat-chip">
+          <span class="stat-num" id="stat-done">0</span>
+          <span class="stat-lbl">Đã ôn lượt này</span>
+        </div>
+        <div class="stat-chip">
+          <span class="stat-num" id="stat-mastered">0</span>
+          <span class="stat-lbl">Thuộc vững (≥3 ngày)</span>
+        </div>
+        <div class="stat-chip stat-chip-link">
+          <button class="text-btn" id="btn-list-toggle">📋 Danh sách từ</button>
+          <button class="text-btn danger" id="btn-reset-progress" title="Xóa tiến độ của học viên đang chọn trên thiết bị này">↺ Đặt lại</button>
+        </div>
+      </div>
+
+      <div class="lesson-banner" id="srs-lesson-banner"></div>
+
+      <div id="srs-stage" class="srs-stage">
+        <div class="card-meta">
+          <span class="badge-dir" id="card-dir">Anh → Việt</span>
+          <span class="badge-buoi" id="card-buoi">Buổi 4</span>
+          <span class="badge-step" id="card-status">Thẻ mới</span>
+        </div>
+
+        <div class="flashcard" id="flashcard" tabindex="0" role="button" aria-label="Bấm để lật thẻ">
+          <div class="card-front">
+            <div class="card-word" id="front-word">...</div>
+            <div class="card-ipa" id="front-ipa"></div>
+            <div class="card-audio-row" id="front-audio">
+              <button type="button" class="audio-btn" id="btn-speak-front">🔊 Nghe chuẩn (1x)</button>
+              <button type="button" class="audio-btn slow" id="btn-speak-front-slow">🐢 Nghe chậm (0.75x)</button>
+            </div>
+            <div class="type-check-wrap hidden" id="type-check-wrap">
+              <input type="text" id="type-input" placeholder="Gõ thử tiếng Anh rồi nhấn Enter…" autocomplete="off" spellcheck="false" />
+              <div class="type-feedback" id="type-feedback"></div>
+            </div>
+            <p class="flip-hint">Bấm vào thẻ hoặc nhấn <kbd>Space</kbd> để xem đáp án</p>
+          </div>
+
+          <div class="card-back hidden" id="card-back">
+            <div class="back-divider"></div>
+            <div class="back-answer" id="back-answer">...</div>
+            <div class="back-ipa" id="back-ipa"></div>
+            <div class="card-audio-row" id="back-audio">
+              <button type="button" class="audio-btn" id="btn-speak-back">🔊 Nghe từ (1x)</button>
+              <button type="button" class="audio-btn slow" id="btn-speak-back-slow">🐢 Chậm (0.75x)</button>
+            </div>
+            <div class="tip-box hidden" id="back-tip"></div>
+            <div class="example-box hidden" id="back-example">
+              <span id="example-text"></span>
+              <button type="button" class="mini-audio" id="btn-speak-example" title="Nghe câu ví dụ">🔊</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="srs-actions">
+          <button class="btn-primary btn-reveal" id="btn-reveal">Hiện đáp án <kbd>Space</kbd></button>
+          <div class="grade-row hidden" id="grade-row">
+            <button class="grade-btn g1" data-grade="1">
+              <strong>1 · Quên</strong>
+              <span>Ôn lại ngay</span>
+            </button>
+            <button class="grade-btn g2" data-grade="2">
+              <strong>2 · Khó</strong>
+              <span id="lbl-g2">1 ngày</span>
+            </button>
+            <button class="grade-btn g3" data-grade="3">
+              <strong>3 · Nhớ</strong>
+              <span id="lbl-g3">1 ngày</span>
+            </button>
+            <button class="grade-btn g4" data-grade="4">
+              <strong>4 · Dễ</strong>
+              <span id="lbl-g4">4 ngày</span>
+            </button>
+          </div>
+        </div>
+
+        <p class="shortcut-hint">Phím tắt laptop: <kbd>Space</kbd> lật thẻ · <kbd>R</kbd> nghe lại · <kbd>1–4</kbd> chấm mức nhớ</p>
+      </div>
+
+      <div id="srs-done" class="done-card hidden">
+        <div class="done-icon">🎉</div>
+        <h2>Hoàn thành lượt ôn hôm nay!</h2>
+        <p id="done-summary">Bạn đã ôn xong toàn bộ thẻ đến hạn.</p>
+        <div class="done-actions">
+          <button class="btn-primary" id="btn-practice-again">Ôn luyện thêm 1 lượt</button>
+          <button class="btn-secondary" id="btn-go-read">Sang bài Nghe &amp; Đọc ↗</button>
+        </div>
+      </div>
+
+      <div id="word-list-panel" class="word-list-panel hidden">
+        <div class="word-list-head">
+          <h3>Danh sách từ vựng đang chọn</h3>
+          <span id="word-list-count" class="muted"></span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Buổi</th>
+                <th>Tiếng Anh</th>
+                <th>Nghĩa &amp; Mẹo</th>
+                <th>Nghe</th>
+                <th>Trạng thái</th>
+              </tr>
+            </thead>
+            <tbody id="word-list-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: READING & LISTENING ONLINE -->
+    <section id="panel-read" class="tab-panel">
+      <div class="read-selector" id="read-selector"></div>
+
+      <div id="read-content" class="read-content">
+        <div class="read-header">
+          <div>
+            <span class="badge-buoi" id="read-buoi-badge">Buổi 4</span>
+            <h2 id="read-title">Lan’s room</h2>
+            <p class="muted" id="read-vocab-note"></p>
+          </div>
+          <div class="read-audio-controls">
+            <button class="audio-btn big" id="btn-read-play">▶ Nghe cả bài (1x)</button>
+            <button class="audio-btn big slow" id="btn-read-play-slow">🐢 Nghe chậm (0.8x)</button>
+            <button class="audio-btn big stop" id="btn-read-stop">⏹ Dừng</button>
+          </div>
+        </div>
+
+        <!-- Step 1: Listen First -->
+        <div class="read-step-card">
+          <div class="step-head">
+            <span class="step-tag">Bước 1 · Nghe trước (ẩn chữ)</span>
+            <span class="muted">Nghe 2 lần rồi chọn đáp án để bắt ý chính trước khi mở bài đọc</span>
+          </div>
+          <div id="pre-listen-qs" class="quiz-grid"></div>
+        </div>
+
+        <!-- Step 2: Text with highlighted -s endings -->
+        <div class="read-step-card">
+          <div class="step-head">
+            <span class="step-tag">Bước 2 · Mở bài đọc &amp; luyện giữ âm cuối</span>
+            <div class="step-toggles">
+              <label class="toggle-lbl">
+                <input type="checkbox" id="toggle-highlight-s" checked />
+                Tô nổi âm cuối <strong>-s / nối âm</strong>
+              </label>
+              <button class="btn-secondary small" id="btn-toggle-text">👁 Mở văn bản</button>
+            </div>
+          </div>
+
+          <div class="reading-passage blurred" id="reading-passage"></div>
+          <p class="muted small-note" id="passage-tip">💡 Bấm vào từng câu để máy đọc mẫu riêng câu đó. Đọc to cả câu, chú ý xì rõ các phần tô màu cam.</p>
+        </div>
+
+        <!-- Step 3: Comprehension Check -->
+        <div class="read-step-card">
+          <div class="step-head">
+            <span class="step-tag">Bước 3 · Câu hỏi đọc hiểu tương tác</span>
+            <span class="muted" id="read-q-instruction">Chọn đáp án rồi bấm Kiểm tra</span>
+          </div>
+          <div id="comp-qs" class="comp-list"></div>
+          <div class="comp-footer">
+            <button class="btn-primary" id="btn-check-comp">Kiểm tra đáp án</button>
+            <button class="btn-secondary" id="btn-reset-comp">Làm lại</button>
+            <span id="comp-score" class="comp-score"></span>
+          </div>
+        </div>
+      </div>
+
+      <div id="read-empty" class="done-card hidden">
+        <div class="done-icon">🎧</div>
+        <h2>Buổi này chưa có bài Nghe – Đọc trên Web</h2>
+        <p>Hiện đã có sẵn bài tương tác cho <strong>Buổi 2 (Meet Lan)</strong>, <strong>Buổi 3 (Lan’s bag)</strong> và <strong>Buổi 4 (Lan’s room)</strong>.</p>
+        <button class="btn-primary" id="btn-jump-b4-read">Mở bài Lan’s room (Buổi 4)</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container footer">
+    <p>Tiến độ học được lưu riêng trên trình duyệt máy của <strong>Quân</strong> và <strong>Đăng</strong>. Giọng đọc sử dụng bộ phát âm tiếng Anh tích hợp trên trình duyệt (Chrome/Edge/Safari).</p>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
